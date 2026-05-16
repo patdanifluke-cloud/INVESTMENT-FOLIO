@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Folio — Portfolio Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #090B10;
+    --surface: #0E1118;
+    --card: #131720;
+    --card2: #181E2C;
+    --border: #1C2336;
+    --borderL: #242E47;
+    --accent: #3B82F6;
+    --accentD: #1E3A6E;
+    --accentG: rgba(59,130,246,0.12);
+    --green: #10B981;
+    --greenD: #0A2E1F;
+    --red: #F43F5E;
+    --redD: #2D0B14;
+    --gold: #F59E0B;
+    --goldD: #2D1E06;
+    --purple: #8B5CF6;
+    --purpleD: #1E1040;
+    --text: #E2E8F4;
+    --sub: #6B7FA3;
+    --muted: #364057;
+    --white: #fff;
+    --radius: 18px;
+    --radius-sm: 12px;
+    --shadow: 0 4px 32px rgba(0,0,0,0.5);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: var(--bg); font-family: 'Plus Jakarta Sans', sans-serif; color: var(--text); overflow: hidden; }
+  body { display: flex; justify-content: center; }
+  #app { width: 100%; max-width: 430px; height: 100dvh; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+
+  /* HEADER */
+  .header {
+    padding: 16px 20px 14px;
+    background: rgba(9,11,16,0.92);
+    backdrop-filter: blur(24px);
+    border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    flex-shrink: 0; z-index: 50;
+  }
+  .header-brand { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; color: var(--sub); text-transform: uppercase; margin-bottom: 2px; }
+  .header-title { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
+  .avatar {
+    width: 38px; height: 38px; border-radius: 12px;
+    background: linear-gradient(135deg, #3B82F6, #8B5CF6);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 900; color: #fff;
+    flex-shrink: 0;
+  }
+
+  /* SCROLL AREA */
+  .screen { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 20px 16px 110px; scroll-behavior: smooth; }
+  .screen::-webkit-scrollbar { display: none; }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: rgba(14,17,24,0.95);
+    backdrop-filter: blur(24px);
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-around;
+    padding: 8px 12px 20px;
+    z-index: 100;
+  }
+  .nav-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    background: none; border: none; cursor: pointer; padding: 8px 12px;
+    border-radius: 12px; color: var(--muted); transition: all 0.2s; min-width: 56px;
+  }
+  .nav-btn.active { color: var(--accent); }
+  .nav-btn svg { width: 22px; height: 22px; }
+  .nav-btn span { font-size: 10px; font-weight: 700; letter-spacing: 0.04em; font-family: inherit; }
+  .nav-add {
+    background: linear-gradient(135deg, #3B82F6, #8B5CF6);
+    border-radius: 16px; padding: 10px 18px;
+    box-shadow: 0 4px 20px rgba(59,130,246,0.4);
+    color: #fff !important;
+  }
+  .nav-add svg { width: 24px; height: 24px; }
+
+  /* CARDS */
+  .card {
+    background: var(--card); border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 20px; box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .card-label {
+    font-size: 11px; font-weight: 800; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--sub); margin-bottom: 14px;
+  }
+
+  /* HERO CARD */
+  .hero-card {
+    background: linear-gradient(145deg, #0E1729 0%, #0F1A2E 60%, #0B1220 100%);
+    border-radius: 24px; padding: 28px 24px;
+    border: 1px solid var(--borderL);
+    box-shadow: 0 8px 48px rgba(0,0,0,0.6);
+    margin-bottom: 14px; position: relative; overflow: hidden;
+  }
+  .hero-glow {
+    position: absolute; top: -50px; right: -50px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(59,130,246,0.15) 0%, transparent 70%);
+    border-radius: 50%; pointer-events: none;
+  }
+  .hero-label { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sub); margin-bottom: 8px; }
+  .hero-value { font-size: 38px; font-weight: 800; letter-spacing: -0.03em; color: var(--text); margin-bottom: 4px; line-height: 1; }
+  .hero-usd { font-size: 14px; color: var(--sub); margin-bottom: 22px; }
+  .hero-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .hero-stat { border-radius: 12px; padding: 12px 14px; }
+  .hero-stat-label { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sub); margin-bottom: 4px; }
+  .hero-stat-val { font-size: 18px; font-weight: 800; }
+
+  /* STAT GRID */
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .stat-card { background: var(--card); border-radius: var(--radius-sm); border: 1px solid var(--border); padding: 16px; }
+  .stat-card-label { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sub); margin-bottom: 6px; }
+  .stat-card-val { font-size: 17px; font-weight: 800; }
+
+  /* BADGE */
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 6px; padding: 2px 9px; font-size: 11px; font-weight: 800;
+    letter-spacing: 0.04em; border: 1px solid; white-space: nowrap;
+  }
+
+  /* HOLDINGS ROW */
+  .holding-row { padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .holding-row:last-child { border-bottom: none; }
+  .holding-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .holding-name { font-size: 14px; font-weight: 700; color: var(--text); }
+  .holding-qty { font-size: 12px; color: var(--muted); margin-left: 6px; }
+  .holding-val { font-size: 14px; font-weight: 700; color: var(--text); }
+  .holding-pct { font-size: 11px; font-weight: 700; }
+  .progress-bg { height: 4px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .progress-bar { height: 4px; border-radius: 4px; transition: width 0.6s ease; }
+
+  /* FORMS */
+  .form-group { margin-bottom: 14px; }
+  .form-label { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sub); margin-bottom: 7px; display: block; }
+  .form-input {
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 13px 15px; color: var(--text);
+    font-size: 15px; font-family: inherit; outline: none; transition: border 0.2s;
+    appearance: none; -webkit-appearance: none;
+  }
+  .form-input:focus { border-color: var(--accent); }
+  .form-input::placeholder { color: var(--muted); }
+  .form-select {
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 13px 15px; color: var(--text);
+    font-size: 15px; font-family: inherit; outline: none; cursor: pointer;
+    appearance: none; -webkit-appearance: none;
+  }
+  select option { background: #131720; }
+
+  /* PILLS */
+  .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    border-radius: 100px; padding: 9px 18px; font-size: 13px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; border: 1px solid var(--border);
+    background: transparent; color: var(--muted); font-family: inherit;
+    white-space: nowrap;
+  }
+  .pill.active-green { background: rgba(16,185,129,0.15); color: var(--green); border-color: rgba(16,185,129,0.3); }
+  .pill.active-red { background: rgba(244,63,94,0.15); color: var(--red); border-color: rgba(244,63,94,0.3); }
+  .pill.active-blue { background: rgba(59,130,246,0.15); color: var(--accent); border-color: rgba(59,130,246,0.3); }
+  .pill.active-purple { background: rgba(139,92,246,0.15); color: var(--purple); border-color: rgba(139,92,246,0.3); }
+  .pill.active-gold { background: rgba(245,158,11,0.15); color: var(--gold); border-color: rgba(245,158,11,0.3); }
+
+  /* TOTAL BOX */
+  .total-box { border-radius: 14px; padding: 16px 18px; margin-top: 4px; }
+  .total-box-label { font-size: 12px; color: var(--sub); margin-bottom: 5px; }
+  .total-box-val { font-size: 22px; font-weight: 800; margin-bottom: 2px; }
+  .total-box-sub { font-size: 13px; color: var(--sub); }
+
+  /* SUBMIT BTN */
+  .btn-submit {
+    width: 100%; padding: 16px; border-radius: var(--radius-sm); border: none;
+    background: var(--accent); color: #fff; font-size: 16px; font-weight: 800;
+    font-family: inherit; cursor: pointer; transition: all 0.15s; margin-top: 6px;
+    letter-spacing: 0.01em;
+  }
+  .btn-submit:active { transform: scale(0.98); opacity: 0.85; }
+  .btn-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* HISTORY */
+  .txn-card { background: var(--card); border-radius: var(--radius-sm); border: 1px solid var(--border); padding: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-start; }
+  .txn-info { flex: 1; }
+  .txn-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .txn-name { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+  .txn-detail { font-size: 13px; color: var(--sub); }
+  .txn-broker { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .del-btn {
+    background: var(--redD); border: none; color: var(--red); border-radius: 10px;
+    width: 32px; height: 32px; cursor: pointer; font-size: 14px; flex-shrink: 0;
+    margin-left: 12px; display: flex; align-items: center; justify-content: center;
+    font-family: inherit;
+  }
+  .tab-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; }
+  .tab-row::-webkit-scrollbar { display: none; }
+  .search-wrap { margin-bottom: 14px; }
+
+  /* CHART WRAP */
+  .chart-wrap { position: relative; height: 200px; margin: 8px 0; }
+  .donut-wrap { position: relative; height: 220px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 10px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* AUTOCOMPLETE */
+  .autocomplete-list {
+    position: absolute; top: 100%; left: 0; right: 0; z-index: 200;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; margin-top: 4px; overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  }
+  .autocomplete-item { padding: 13px 16px; color: var(--text); cursor: pointer; font-size: 14px; border-bottom: 1px solid var(--border); }
+  .autocomplete-item:last-child { border-bottom: none; }
+  .autocomplete-item:hover { background: var(--card2); }
+
+  /* EMPTY STATE */
+  .empty { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 14px; }
+
+  /* CLEAR BTN */
+  .btn-danger {
+    background: var(--redD); border: 1px solid rgba(244,63,94,0.2); color: var(--red);
+    border-radius: 10px; padding: 8px 14px; font-size: 12px; font-weight: 700;
+    font-family: inherit; cursor: pointer;
+  }
+  .row-between { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: var(--border); margin: 10px 0; }
+
+  /* CHART JS DARK */
+  canvas { border-radius: 12px; }
+
+  input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.5) brightness(0.9); cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- HEADER -->
+  <div class="header">
+    <div>
+      <div class="header-brand">folio</div>
+      <div class="header-title" id="headerTitle">Portfolio</div>
+    </div>
+    <div class="avatar">F</div>
+  </div>
+
+  <!-- SCREENS -->
+  <div class="screen" id="screenOverview"><!-- filled by JS --></div>
+  <div class="screen" id="screenPortfolio" style="display:none"></div>
+  <div class="screen" id="screenHistory" style="display:none"></div>
+  <div class="screen" id="screenAdd" style="display:none"></div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" id="navOverview" onclick="goScreen('overview')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Overview</span>
+    </button>
+    <button class="nav-btn" id="navPortfolio" onclick="goScreen('portfolio')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l5 3"/></svg>
+      <span>Analytics</span>
+    </button>
+    <button class="nav-btn nav-add" id="navAdd" onclick="goScreen('add')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span>Add</span>
+    </button>
+    <button class="nav-btn" id="navHistory" onclick="goScreen('history')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+      <span>History</span>
+    </button>
+  </div>
+</div>
+
+<script>
+// ─── STATE ────────────────────────────────────────────────────────────────────
+const THB = 36.5;
+let state = {
+  txns: { US_STOCK: [], MUTUAL_FUND: [], GOLD: [], CASH: [] },
+  saved: { US_STOCK: [], MUTUAL_FUND: [], GOLD: [] },
+  screen: 'overview',
+  histTab: 'US_STOCK',
+  addPortType: 'US_STOCK',
+  addTxType: 'Buy',
+};
+let donutChart = null, lineChart = null;
+
+// ─── UTILS ───────────────────────────────────────────────────────────────────
+const uid = () => Math.random().toString(36).slice(2);
+const today = () => new Date().toISOString().slice(0,10);
+const fmt = (n, d=2) => Number(n||0).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtTHB = n => '฿'+fmt(n,0);
+const fmtUSD = n => '$'+fmt(n,2);
+const el = id => document.getElementById(id);
+const clamp = (v,min,max) => Math.min(Math.max(v,min),max);
+
+function badge(label, color) {
+  const map = { green:'var(--green)', red:'var(--red)', blue:'var(--accent)', gold:'var(--gold)', purple:'var(--purple)' };
+  const c = map[color]||color;
+  return `<span class="badge" style="color:${c};background:${c}22;border-color:${c}33">${label}</span>`;
+}
+
+// ─── NAVIGATION ──────────────────────────────────────────────────────────────
+const titles = { overview:'Portfolio', portfolio:'Analytics', history:'Transactions', add:'Add Transaction' };
+function goScreen(s) {
+  ['overview','portfolio','history','add'].forEach(id => {
+    el('screen'+cap(id)).style.display = id===s ? '' : 'none';
+    const nav = el('nav'+cap(id));
+    if(nav) nav.classList.toggle('active', id===s);
+  });
+  el('headerTitle').textContent = titles[s];
+  state.screen = s;
+  if(s==='overview') renderOverview();
+  if(s==='portfolio') renderPortfolio();
+  if(s==='history') renderHistory();
+  if(s==='add') renderAdd();
+}
+function cap(s) { return s[0].toUpperCase()+s.slice(1); }
+
+// ─── STATS ───────────────────────────────────────────────────────────────────
+function calcStats() {
+  let costUSD=0, valueUSD=0, cash=0;
+  state.txns.US_STOCK.forEach(t => {
+    if(t.type==='Buy') { costUSD+=t.totalUSD; valueUSD+=t.qty*t.price; }
+    if(t.type==='Sell') valueUSD-=t.qty*t.price;
+  });
+  state.txns.MUTUAL_FUND.forEach(t => {
+    if(t.type==='Buy') { costUSD+=t.totalUSD; valueUSD+=t.qty*t.nav; }
+    if(t.type==='Sell') valueUSD-=t.qty*t.nav;
+  });
+  state.txns.GOLD.forEach(t => {
+    if(t.type==='Buy') { costUSD+=t.totalUSD; valueUSD+=t.oz*t.priceUSD; }
+    if(t.type==='Sell') valueUSD-=t.oz*t.priceUSD;
+  });
+  state.txns.CASH.forEach(t => {
+    if(t.type==='Deposit') cash+=t.amount;
+    if(t.type==='Withdraw') cash-=t.amount;
+  });
+  const totalTHB = valueUSD*THB+cash;
+  const costTHB = costUSD*THB;
+  const gainTHB = totalTHB - costTHB;
+  const gainPct = costTHB>0 ? gainTHB/costTHB*100 : 0;
+  return { totalTHB, costTHB, gainTHB, gainPct, cash, valueUSD };
+}
+
+// ─── OVERVIEW ────────────────────────────────────────────────────────────────
+function renderOverview() {
+  const s = calcStats();
+  const pos = s.gainTHB >= 0;
+  const gainColor = pos ? 'var(--green)' : 'var(--red)';
+  const gainBg = pos ? 'var(--greenD)' : 'var(--redD)';
+  const gainSign = pos ? '+' : '';
+
+  const holdings = [
+    { label:'US Stocks & ETFs', count:state.txns.US_STOCK.length, color:'var(--accent)' },
+    { label:'Mutual Funds', count:state.txns.MUTUAL_FUND.length, color:'var(--purple)' },
+    { label:'Gold', count:state.txns.GOLD.length, color:'var(--gold)' },
+    { label:'Cash (THB)', count:state.txns.CASH.length, color:'var(--green)' },
+  ];
+
+  el('screenOverview').innerHTML = `
+    <div class="hero-card">
+      <div class="hero-glow"></div>
+      <div class="hero-label">Total Portfolio Value</div>
+      <div class="hero-value">${fmtTHB(s.totalTHB)}</div>
+      <div class="hero-usd">≈ ${fmtUSD(s.valueUSD)}</div>
+      <div class="hero-row">
+        <div class="hero-stat" style="background:${gainBg}">
+          <div class="hero-stat-label">Total Gain</div>
+          <div class="hero-stat-val" style="color:${gainColor}">${gainSign}${fmtTHB(s.gainTHB)}</div>
+        </div>
+        <div class="hero-stat" style="background:${gainBg}">
+          <div class="hero-stat-label">Return</div>
+          <div class="hero-stat-val" style="color:${gainColor}">${gainSign}${fmt(s.gainPct,1)}%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-card-label">Cost Basis</div>
+        <div class="stat-card-val">${fmtTHB(s.costTHB)}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-label">Cash Balance</div>
+        <div class="stat-card-val" style="color:var(--gold)">${fmtTHB(Math.max(0,s.cash))}</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Holdings Breakdown</div>
+      ${holdings.map(h => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:10px;height:10px;border-radius:50%;background:${h.color}"></div>
+            <span style="font-size:14px;font-weight:600">${h.label}</span>
+          </div>
+          ${badge(h.count+' txn'+(h.count!==1?'s':''), h.color)}
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ─── PORTFOLIO / ANALYTICS ───────────────────────────────────────────────────
+function calcAlloc() {
+  const usStock = state.txns.US_STOCK.reduce((s,t)=>s+(t.type==='Buy'?t.totalUSD*THB:0),0);
+  const mutual  = state.txns.MUTUAL_FUND.reduce((s,t)=>s+(t.type==='Buy'?t.totalUSD*THB:0),0);
+  const gold    = state.txns.GOLD.reduce((s,t)=>s+(t.type==='Buy'?t.totalUSD*THB:0),0);
+  const cash    = Math.max(0, state.txns.CASH.reduce((s,t)=>t.type==='Deposit'?s+t.amount:s-t.amount,0));
+  const total   = usStock+mutual+gold+cash;
+  return [
+    { name:'US Stock',     value:usStock, color:'#3B82F6' },
+    { name:'Mutual Fund',  value:mutual,  color:'#8B5CF6' },
+    { name:'Gold',         value:gold,    color:'#F59E0B' },
+    { name:'Cash',         value:cash,    color:'#10B981' },
+  ].filter(a=>a.value>0).map(a=>({...a, pct:total>0?a.value/total*100:0}));
+}
+
+function calcLineData() {
+  const all = [
+    ...state.txns.US_STOCK.map(t=>({date:t.date,val:t.type==='Buy'?t.totalUSD*THB:0})),
+    ...state.txns.MUTUAL_FUND.map(t=>({date:t.date,val:t.type==='Buy'?t.totalUSD*THB:0})),
+    ...state.txns.GOLD.map(t=>({date:t.date,val:t.type==='Buy'?t.totalUSD*THB:0})),
+    ...state.txns.CASH.map(t=>({date:t.date,val:t.type==='Deposit'?t.amount:-t.amount})),
+  ].sort((a,b)=>a.date.localeCompare(b.date));
+  let running=0; const grouped={};
+  all.forEach(({date,val})=>{ const k=date.slice(0,7); running+=val; grouped[k]=running; });
+  return Object.entries(grouped).map(([month,value])=>({month,value}));
+}
+
+function calcHoldings() {
+  const map={};
+  state.txns.US_STOCK.forEach(t=>{
+    if(!map[t.asset])map[t.asset]={name:t.asset,type:'US Stock',qty:0,cost:0,color:'#3B82F6'};
+    if(t.type==='Buy'){map[t.asset].qty+=Number(t.qty);map[t.asset].cost+=t.totalUSD*THB;}
+    if(t.type==='Sell')map[t.asset].qty-=Number(t.qty);
+  });
+  state.txns.MUTUAL_FUND.forEach(t=>{
+    if(!map[t.fund])map[t.fund]={name:t.fund,type:'Mutual',qty:0,cost:0,color:'#8B5CF6'};
+    if(t.type==='Buy'){map[t.fund].qty+=Number(t.qty);map[t.fund].cost+=t.totalUSD*THB;}
+    if(t.type==='Sell')map[t.fund].qty-=Number(t.qty);
+  });
+  state.txns.GOLD.forEach(t=>{
+    if(!map[t.asset])map[t.asset]={name:t.asset,type:'Gold',qty:0,cost:0,color:'#F59E0B'};
+    if(t.type==='Buy'){map[t.asset].qty+=Number(t.oz);map[t.asset].cost+=t.totalUSD*THB;}
+  });
+  return Object.values(map).filter(h=>h.qty>0);
+}
+
+function renderPortfolio() {
+  const alloc = calcAlloc();
+  const lineData = calcLineData();
+  const holdings = calcHoldings();
+  const totalCost = holdings.reduce((s,h)=>s+h.cost,0);
+
+  el('screenPortfolio').innerHTML = `
+    <div class="card">
+      <div class="card-label">Allocation</div>
+      ${alloc.length===0 ? '<div class="empty">No transactions yet</div>' : `
+        <div class="donut-wrap"><canvas id="donutChart"></canvas></div>
+        <div class="legend" id="donutLegend">
+          ${alloc.map(a=>`
+            <div class="legend-item">
+              <div class="legend-dot" style="background:${a.color}"></div>
+              <span style="color:var(--sub)">${a.name}</span>
+              <span style="font-weight:800">${fmt(a.pct,1)}%</span>
+            </div>
+          `).join('')}
+        </div>
+      `}
+    </div>
+
+    <div class="card">
+      <div class="card-label">Portfolio Growth (THB)</div>
+      ${lineData.length<2 ? '<div class="empty">Add more transactions to see growth</div>' : `
+        <div class="chart-wrap"><canvas id="lineChart"></canvas></div>
+      `}
+    </div>
+
+    <div class="card">
+      <div class="card-label">Holdings</div>
+      ${holdings.length===0 ? '<div class="empty">No holdings yet</div>' :
+        holdings.map(h=>{
+          const pct = totalCost>0?h.cost/totalCost*100:0;
+          return `
+          <div class="holding-row">
+            <div class="holding-top">
+              <div>
+                <span class="holding-name">${h.name}</span>
+                <span class="holding-qty">× ${fmt(h.qty,4)}</span>
+              </div>
+              <div style="text-align:right">
+                <div class="holding-val">${fmtTHB(h.cost)}</div>
+                <div class="holding-pct" style="color:${h.color}">${fmt(pct,1)}%</div>
+              </div>
+            </div>
+            <div class="progress-bg"><div class="progress-bar" style="width:${clamp(pct,0,100)}%;background:${h.color}"></div></div>
+          </div>
+          `;
+        }).join('')
+      }
+    </div>
+  `;
+
+  // Charts
+  if(alloc.length>0) {
+    if(donutChart) { donutChart.destroy(); donutChart=null; }
+    const ctx = el('donutChart');
+    if(ctx) {
+      donutChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: alloc.map(a=>a.name),
+          datasets: [{ data: alloc.map(a=>a.value), backgroundColor: alloc.map(a=>a.color),
+            borderWidth: 3, borderColor: '#131720', hoverOffset: 8 }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, cutout: '65%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#131720', borderColor: '#1C2336', borderWidth: 1,
+              titleColor: '#6B7FA3', bodyColor: '#E2E8F4',
+              callbacks: { label: ctx => ' '+fmtTHB(ctx.parsed) }
+            }
+          }
+        }
+      });
+    }
+  }
+
+  if(lineData.length>=2) {
+    if(lineChart) { lineChart.destroy(); lineChart=null; }
+    const ctx2 = el('lineChart');
+    if(ctx2) {
+      lineChart = new Chart(ctx2, {
+        type: 'line',
+        data: {
+          labels: lineData.map(d=>d.month),
+          datasets: [{
+            data: lineData.map(d=>d.value),
+            borderColor: '#3B82F6', borderWidth: 2.5,
+            pointRadius: 0, pointHoverRadius: 6,
+            pointHoverBackgroundColor: '#3B82F6',
+            tension: 0.4, fill: true,
+            backgroundColor: (ctx) => {
+              const c = ctx.chart.ctx;
+              const g = c.createLinearGradient(0,0,0,160);
+              g.addColorStop(0,'rgba(59,130,246,0.25)');
+              g.addColorStop(1,'rgba(59,130,246,0.0)');
+              return g;
+            }
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#131720', borderColor: '#1C2336', borderWidth: 1,
+              titleColor: '#6B7FA3', bodyColor: '#E2E8F4',
+              callbacks: { label: ctx => ' '+fmtTHB(ctx.parsed.y) }
+            }
+          },
+          scales: {
+            x: { grid: { color: '#1C2336' }, ticks: { color: '#364057', font: { size: 11 } }, border: { display: false } },
+            y: { grid: { color: '#1C2336' }, ticks: { color: '#364057', font: { size: 11 }, callback: v=>'฿'+(v/1000).toFixed(0)+'k' }, border: { display: false } }
+          }
+        }
+      });
+    }
+  }
+}
+
+// ─── HISTORY ─────────────────────────────────────────────────────────────────
+function renderHistory() {
+  const tabs = [
+    {id:'US_STOCK',label:'US Stock',color:'blue'},
+    {id:'MUTUAL_FUND',label:'Mutual',color:'purple'},
+    {id:'GOLD',label:'Gold',color:'gold'},
+    {id:'CASH',label:'Cash',color:'green'},
+  ];
+  const t = state.histTab;
+  const list = [...state.txns[t]].reverse();
+  const tColor = tp => (tp==='Buy'||tp==='Deposit') ? 'green' : 'red';
+
+  el('screenHistory').innerHTML = `
+    <div class="search-wrap">
+      <input class="form-input" id="histSearch" placeholder="Search transactions..." oninput="filterHistory()" />
+    </div>
+    <div class="tab-row">
+      ${tabs.map(tab=>`
+        <button class="pill ${t===tab.id?'active-'+tab.color:''}" onclick="setHistTab('${tab.id}')">${tab.label}</button>
+      `).join('')}
+    </div>
+    ${list.length>0 ? `
+      <div class="row-between">
+        <span style="font-size:12px;color:var(--sub)">${list.length} transaction${list.length!==1?'s':''}</span>
+        <button class="btn-danger" onclick="clearHistory('${t}')">Clear All</button>
+      </div>
+    ` : ''}
+    <div id="histList">
+      ${list.length===0 ? '<div class="empty">No transactions found</div>' :
+        list.map(tx=>renderTxCard(tx, t)).join('')
+      }
+    </div>
+  `;
+}
+
+function renderTxCard(t, tab) {
+  const tColor = (tp) => (tp==='Buy'||tp==='Deposit') ? 'green' : 'red';
+  let summary = '', value = '';
+  if(tab==='US_STOCK')     { summary=`${t.asset} · ${t.qty} units @ ${fmtUSD(t.price)}`; value=fmtTHB(t.totalUSD*THB); }
+  if(tab==='MUTUAL_FUND')  { summary=`${t.fund} · ${t.qty} units @ NAV ${fmtUSD(t.nav)}`; value=fmtTHB(t.totalUSD*THB); }
+  if(tab==='GOLD')         { summary=`${t.asset} · ${fmt(t.oz,4)} oz`; value=fmtTHB(t.totalUSD*THB); }
+  if(tab==='CASH')         { summary=fmtTHB(t.amount); value=''; }
+  return `
+    <div class="txn-card" id="txn-${t.id}">
+      <div class="txn-info">
+        <div class="txn-meta">
+          ${badge(t.type, tColor(t.type))}
+          <span style="font-size:12px;color:var(--muted)">${t.date}</span>
+        </div>
+        <div class="txn-name">${summary}</div>
+        ${value ? `<div class="txn-detail">${value}</div>` : ''}
+        ${t.broker ? `<div class="txn-broker">via ${t.broker}</div>` : ''}
+      </div>
+      <button class="del-btn" onclick="deleteTxn('${t.id}','${tab}')">✕</button>
+    </div>
+  `;
+}
+
+function filterHistory() {
+  const q = (el('histSearch')||{}).value?.toLowerCase()||'';
+  const tab = state.histTab;
+  const list = state.txns[tab].filter(t => !q || JSON.stringify(t).toLowerCase().includes(q));
+  const rev = [...list].reverse();
+  const container = el('histList');
+  if(container) container.innerHTML = rev.length===0
+    ? '<div class="empty">No transactions found</div>'
+    : rev.map(t=>renderTxCard(t,tab)).join('');
+}
+
+function setHistTab(tab) {
+  state.histTab = tab;
+  renderHistory();
+}
+
+function deleteTxn(id, tab) {
+  state.txns[tab] = state.txns[tab].filter(t=>t.id!==id);
+  renderHistory();
+}
+
+function clearHistory(tab) {
+  if(!confirm('Clear all '+tab+' transactions?')) return;
+  state.txns[tab] = [];
+  renderHistory();
+}
+
+// ─── ADD TRANSACTION ─────────────────────────────────────────────────────────
+function renderAdd() {
+  const pt = state.addPortType;
+  const tt = state.addTxType;
+  const isCash = pt==='CASH';
+  const txTypes = isCash ? ['Deposit','Withdraw'] : ['Buy','Sell'];
+  const portTypes = [
+    {id:'US_STOCK',label:'US Stock',color:'blue'},
+    {id:'MUTUAL_FUND',label:'Mutual Fund',color:'purple'},
+    {id:'GOLD',label:'Gold',color:'gold'},
+    {id:'CASH',label:'Cash',color:'green'},
+  ];
+
+  const activePortColor = {US_STOCK:'blue',MUTUAL_FUND:'purple',GOLD:'gold',CASH:'green'}[pt];
+  const activeTxColor = (tt==='Buy'||tt==='Deposit') ? 'green' : 'red';
+
+  el('screenAdd').innerHTML = `
+    <div class="card">
+      <div class="card-label">Transaction Type</div>
+      <div class="pill-row">
+        ${txTypes.map(t=>`
+          <button class="pill ${tt===t?'active-'+(t==='Buy'||t==='Deposit'?'green':'red'):''}" onclick="setAddTxType('${t}')">${t}</button>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Portfolio</div>
+      <div class="pill-row">
+        ${portTypes.map(p=>`
+          <button class="pill ${pt===p.id?'active-'+p.color:''}" onclick="setAddPortType('${p.id}')">${p.label}</button>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Date</label>
+      <input type="date" id="addDate" class="form-input" value="${today()}" />
+    </div>
+
+    <div id="addFields"></div>
+    <button class="btn-submit" id="addSubmit" onclick="submitTxn()">Add Transaction</button>
+    <div style="height:12px"></div>
+  `;
+
+  renderAddFields();
+}
+
+function renderAddFields() {
+  const pt = state.addPortType;
+  const container = el('addFields');
+  if(!container) return;
+
+  if(pt==='US_STOCK') {
+    container.innerHTML = `
+      <div class="card" style="display:flex;flex-direction:column;gap:14px">
+        <div class="form-group" style="position:relative;margin-bottom:0">
+          <label class="form-label">Asset Name (Ticker)</label>
+          <input id="fAsset" class="form-input" placeholder="e.g. AAPL, VOO" autocomplete="off"
+            oninput="showAutocomplete('fAsset','US_STOCK','acUS')" onblur="setTimeout(()=>hideAuto('acUS'),200)" />
+          <div id="acUS" class="autocomplete-list" style="display:none"></div>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">Asset Type</label>
+          <select id="fAssetType" class="form-select"><option>STOCK</option><option>ETF</option></select>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">Price per Unit (USD)</label>
+          <input id="fPrice" type="number" class="form-input" placeholder="0.00" oninput="updateTotal()" />
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">Quantity</label>
+          <input id="fQty" type="number" class="form-input" placeholder="0" oninput="updateTotal()" />
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">Transaction Fee (USD)</label>
+          <input id="fFee" type="number" class="form-input" placeholder="0.00" value="0" oninput="updateTotal()" />
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">Broker / Platform</label>
+          <input id="fBroker" class="form-input" placeholder="e.g. Schwab, IBKR" />
+        </div>
+        <div id="totalBox" style="display:none" class="total-box" style="background:var(--accentD)"></div>
+      </div>
+    `;
+  } else if(pt==='MUTUAL_FUND') {
+    container.innerHTML = `
+      <div class="card" style="display:flex;flex-direction:column;gap:14px">
+        <div class="form-group" style="position:relative;margin-bottom:0">
+          <label class="form-label">Fund Name</label>
+          <input id="fFund" class="form-input" placeholder="e.g. KFSDIVRMF" autocomplete="off"
+            oninput="showAutocomplete('fFund','MUTUAL_FUND','acMF')" onblur="setTimeout(()=>hideAuto('acMF'),200)" />
+          <div id="acMF" class="autocomplete-list" style="display:none"></div>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">NAV / Price per Unit (USD)</label>
+          <input id="fNav" type="number" class="form-input" placeholder="0.00" oninput="updateTotal()" />
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">Quantity (Units)</label>
+          <input id="fMQty" type="number" class="form-input" placeholder="0" oninput="updateTotal()" />
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">Fee (USD)</label>
+          <input id="fMFee" type="number" class="form-input" placeholder="0.00" value="0" oninput="updateTotal()" />
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">Platform</label>
+          <input id="fMBroker" class="form-input" placeholder="e.g. Kasikorn, Finnomena" />
+        </div>
+        <div id="totalBox" style="display:none" class="total-box"></div>
+      </div>
+    `;
+  } else if(pt==='GOLD') {
+    container.innerHTML = `
+      <div class="card" style="display:flex;flex-direction:column;gap:14px">
+        <div class="form-group" style="position:relative;margin-bottom:0">
+          <label class="form-label">Gold Asset Name</label>
+          <input id="fGoldAsset" class="form-input" placeholder="e.g. Gold 96.5%" autocomplete="off"
+            oninput="showAutocomplete('fGoldAsset','GOLD','acGold')" onblur="setTimeout(()=>hideAuto('acGold'),200)" />
+          <div id="acGold" class="autocomplete-list" style="display:none"></div>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">Price USD/oz</label>
+          <input id="fPriceUSD" type="number" class="form-input" placeholder="0.00" oninput="updateTotal()" />
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">Price THB/g (optional)</label>
+          <input id="fPriceTHB" type="number" class="form-input" placeholder="0.00" oninput="updateTotal()" />
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">Weight (oz)</label>
+          <input id="fOz" type="number" class="form-input" placeholder="0.0000" oninput="updateTotal()" />
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">Purchased From</label>
+          <input id="fGBroker" class="form-input" placeholder="e.g. YLG, MTS Gold" />
+        </div>
+        <div id="totalBox" style="display:none" class="total-box"></div>
+      </div>
+    `;
+  } else if(pt==='CASH') {
+    const tt = state.addTxType;
+    const c = tt==='Deposit' ? 'var(--green)' : 'var(--red)';
+    const bg = tt==='Deposit' ? 'var(--greenD)' : 'var(--redD)';
+    container.innerHTML = `
+      <div class="card" style="display:flex;flex-direction:column;gap:14px">
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">${tt} Amount (THB)</label>
+          <input id="fCash" type="number" class="form-input" placeholder="0" oninput="updateTotal()" />
+        </div>
+        <div id="totalBox" style="display:none" class="total-box" style="background:${bg}"></div>
+      </div>
+    `;
+  }
+}
+
+function setAddPortType(pt) {
+  state.addPortType = pt;
+  if(pt==='CASH' && !['Deposit','Withdraw'].includes(state.addTxType)) state.addTxType='Deposit';
+  if(pt!=='CASH' && !['Buy','Sell'].includes(state.addTxType)) state.addTxType='Buy';
+  renderAdd();
+}
+
+function setAddTxType(tt) {
+  state.addTxType = tt;
+  renderAdd();
+}
+
+function v(id) { const e=el(id); return e ? e.value : ''; }
+function n(id) { return Number(v(id))||0; }
+
+function updateTotal() {
+  const pt = state.addPortType;
+  const tt = state.addTxType;
+  const box = el('totalBox');
+  if(!box) return;
+  let totalUSD=0, totalTHB=0, show=false;
+
+  if(pt==='US_STOCK') {
+    totalUSD = n('fPrice')*n('fQty') + n('fFee');
+    totalTHB = totalUSD*THB;
+    show = totalUSD>0;
+    if(show) {
+      box.style.background='var(--accentD)';
+      box.innerHTML=`<div class="total-box-label">Total Value</div><div class="total-box-val" style="color:var(--accent)">${fmtUSD(totalUSD)}</div><div class="total-box-sub">≈ ${fmtTHB(totalTHB)}</div>`;
+    }
+  } else if(pt==='MUTUAL_FUND') {
+    totalUSD = n('fNav')*n('fMQty') + n('fMFee');
+    totalTHB = totalUSD*THB;
+    show = totalUSD>0;
+    if(show) {
+      box.style.background='var(--purpleD)';
+      box.innerHTML=`<div class="total-box-label">Total Value</div><div class="total-box-val" style="color:var(--purple)">${fmtUSD(totalUSD)}</div><div class="total-box-sub">≈ ${fmtTHB(totalTHB)}</div>`;
+    }
+  } else if(pt==='GOLD') {
+    const pUSD = n('fPriceUSD') || n('fPriceTHB')/THB;
+    totalUSD = pUSD * n('fOz');
+    totalTHB = totalUSD*THB;
+    show = totalUSD>0;
+    if(show) {
+      box.style.background='var(--goldD)';
+      box.innerHTML=`<div class="total-box-label">Total Value</div><div class="total-box-val" style="color:var(--gold)">${fmtUSD(totalUSD)}</div><div class="total-box-sub">≈ ${fmtTHB(totalTHB)}</div>`;
+    }
+  } else if(pt==='CASH') {
+    const amt = n('fCash');
+    const c = tt==='Deposit'?'var(--green)':'var(--red)';
+    const bg = tt==='Deposit'?'var(--greenD)':'var(--redD)';
+    const sign = tt==='Deposit'?'+':'-';
+    show = amt>0;
+    if(show) {
+      box.style.background=bg;
+      box.innerHTML=`<div class="total-box-val" style="color:${c}">${sign}${fmtTHB(amt)}</div>`;
+    }
+  }
+  box.style.display = show ? '' : 'none';
+}
+
+function showAutocomplete(inputId, savedKey, dropdownId) {
+  const val = (el(inputId)||{}).value?.toLowerCase()||'';
+  const matches = (state.saved[savedKey]||[]).filter(s=>s.toLowerCase().includes(val));
+  const drop = el(dropdownId);
+  if(!drop) return;
+  if(!matches.length) { drop.style.display='none'; return; }
+  drop.style.display='';
+  drop.innerHTML = matches.map(s=>`<div class="autocomplete-item" onmousedown="pickAuto('${inputId}','${s}','${dropdownId}')">${s}</div>`).join('');
+}
+
+function hideAuto(id) { const e=el(id); if(e) e.style.display='none'; }
+function pickAuto(inputId, val, dropdownId) {
+  const inp = el(inputId); if(inp) inp.value=val;
+  hideAuto(dropdownId);
+}
+
+function submitTxn() {
+  const pt = state.addPortType;
+  const tt = state.addTxType;
+  const date = v('addDate') || today();
+  const base = { id:uid(), date, type:tt };
+  let txn, valid=false;
+
+  if(pt==='US_STOCK') {
+    const asset=v('fAsset'), price=n('fPrice'), qty=n('fQty'), fee=n('fFee');
+    const totalUSD=price*qty+fee;
+    valid = asset && price && qty;
+    txn = {...base, asset, assetType:v('fAssetType'), price, qty, fee, totalUSD, broker:v('fBroker')};
+    if(valid) saveAsset(asset,'US_STOCK');
+  } else if(pt==='MUTUAL_FUND') {
+    const fund=v('fFund'), nav=n('fNav'), qty=n('fMQty'), fee=n('fMFee');
+    const totalUSD=nav*qty+fee;
+    valid = fund && nav && qty;
+    txn = {...base, fund, nav, qty, fee, totalUSD, broker:v('fMBroker')};
+    if(valid) saveAsset(fund,'MUTUAL_FUND');
+  } else if(pt==='GOLD') {
+    const asset=v('fGoldAsset'), pUSD=n('fPriceUSD')||n('fPriceTHB')/THB, oz=n('fOz');
+    valid = asset && (n('fPriceUSD')||n('fPriceTHB')) && oz;
+    txn = {...base, asset, priceUSD:pUSD, priceTHB:n('fPriceTHB')||pUSD*THB, oz, totalUSD:pUSD*oz, broker:v('fGBroker')};
+    if(valid) saveAsset(asset,'GOLD');
+  } else if(pt==='CASH') {
+    const amount=n('fCash');
+    valid = amount>0;
+    txn = {...base, amount};
+  }
+
+  if(!valid) { alert('Please fill in all required fields.'); return; }
+  state.txns[pt] = [...state.txns[pt], txn];
+  goScreen('overview');
+}
+
+function saveAsset(name, type) {
+  if(!name || state.saved[type].includes(name)) return;
+  state.saved[type] = [...state.saved[type], name];
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+renderOverview();
+</script>
+</body>
+</html>
